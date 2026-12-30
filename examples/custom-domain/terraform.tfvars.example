@@ -1,0 +1,58 @@
+# Copy to terraform.tfvars. Fill in the first block. The optional block keeps the defaults until you uncomment a line.
+
+# ---- Fill these in ----
+
+# The account the environment goes in: aws sts get-caller-identity --query Account --output text
+account_id = "111122223333"
+
+# Region and two or three of its zones.
+region             = "us-east-1"
+availability_zones = ["us-east-1c", "us-east-1d"]
+
+# The IAM roles you run Terraform and Helm as, with their paths. SSO roles:
+#   aws iam list-roles --path-prefix /aws-reserved/ --query 'Roles[].Arn'
+cluster_admin_principal_arns = ["arn:aws:iam::111122223333:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_Admin_0123456789abcdef"]
+
+# On every resource the module creates.
+tags = {
+  owner   = "your-name"
+  purpose = "pinecone-byoc"
+}
+
+# This example's shape: public, served under your own domain instead of pinecone.io. ACM and PrivateLink verify
+# names through public DNS, so your domain's zone must delegate the environment's. If that zone is in Route 53 in
+# this account, give its ID and the module writes the delegation. Put the zone's name in ZONE and get its ID:
+#   aws route53 list-hosted-zones-by-name --dns-name ZONE --max-items 1 --query 'HostedZones[?Name==`ZONE.`].Id' --output text | cut -d/ -f3
+# If that prints nothing, the zone is elsewhere: remove parent_zone_id and apply twice, delegating by hand in
+# between, then uncomment environment_dns_delegated before the second. examples/custom-domain/README.md has the steps.
+public_access_enabled = true
+domain                = "byoc.example.com"
+parent_zone_id        = "Z0123456789EXAMPLE"
+# environment_dns_delegated = true
+
+# ---- Optional: uncomment a line to change its default ----
+
+# The EKS version. The default ships with each BYOC release, and this release supports 1.35 and 1.36.
+# The managed add-ons, kube-proxy, the VPC CNI and the EBS CSI driver, follow it with the builds the
+# release pins, so they move only when this changes.
+# kubernetes_version = "1.36"
+
+# An add-on build override, only if you must: kube_proxy, vpc_cni or ebs_csi. It wins for that add-on alone.
+# Builds for a version: aws eks describe-addon-versions --kubernetes-version 1.36
+# eks_addon_versions = {
+#   kube_proxy = "v1.36.0-eksbuild.58"
+# }
+
+# Other AWS accounts whose clients connect over PrivateLink. This account always can.
+# endpoint_allowed_principals = ["arn:aws:iam::111122223333:root"]
+
+# The ranges that may reach the Kubernetes API's public endpoint, any address by default. The addresses
+# you run Terraform and Helm from must be in the list.
+# cluster_endpoint_public_access_cidrs = ["203.0.113.0/24"]
+
+# Prefixes resource names, pc by default. Keep it stable for the life of the environment.
+# name_prefix = "acme"
+
+# Refuses a plan that destroys or replaces the environment. Set it to false and apply before a teardown,
+# which then deletes the data buckets and their data.
+# deletion_protection = false

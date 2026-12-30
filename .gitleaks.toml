@@ -1,0 +1,21 @@
+# Gitleaks' default rules, plus two this repository needs.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "pinecone-api-key"
+description = "Pinecone API key"
+regex = '''pcsk_[A-Za-z0-9_]{8,}'''
+keywords = ["pcsk_"]
+
+# The repository is public, so it names no AWS account but the documentation placeholder and Pinecone's
+# image registry, which the contract carries to every environment.
+[[rules]]
+id = "aws-account-id"
+description = "AWS account ID"
+regex = '''arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:[0-9]{12}|[0-9]{12}\.dkr\.ecr'''
+keywords = ["arn:aws", ".dkr.ecr"]
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''111122223333''', '''843333058014\.dkr\.ecr''']

@@ -1,0 +1,14 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.values.json
+dist/
+.local/
+examples/*/demo.tfvars
+examples/*/*.auto.tfvars
+examples/*/backend_override.tf
+examples/*/kubeconfig
+examples/*/terraform.tfvars

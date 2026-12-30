@@ -1,0 +1,27 @@
+# Findings accepted for the first release. Each entry gives trivy's severity and why it is accepted. The
+# expiry fails the scan again once an entry outlives it. Trivy's terraform scanner only.
+
+# CRITICAL. The EKS API endpoint is public and, unless cluster_endpoint_public_access_cidrs limits it,
+# open to any address, in every shape, private-only included. Private-only keeps the Pinecone endpoints inside the VPC, while the install still runs helm
+# and kubectl from the customer's machine, outside it.
+AWS-0040 exp:2027-02-01
+AWS-0041 exp:2027-02-01
+
+# CRITICAL. The load balancer security groups allow all egress. They send only to the gateway-proxy
+# pods, but the rules aren't scoped to them.
+AWS-0104 exp:2027-02-01
+
+# HIGH. No envelope encryption of Kubernetes secrets with a KMS key. EKS encrypts etcd's volumes at rest
+# regardless.
+AWS-0039 exp:2027-02-01
+
+# HIGH and LOW. AWS-managed keys instead of a customer KMS key: the operator's state bucket uses
+# SSE-S3, and the control-plane log group CloudWatch's default encryption. The operator encrypts the
+# secrets in its state with its own KMS key, and the data buckets take kms_key_arn.
+AWS-0132 exp:2027-02-01
+AWS-0017 exp:2027-02-01
+
+# MEDIUM and LOW. No VPC flow logs, and no access logging on the data buckets or the operator's bucket.
+# Each needs a destination the customer owns.
+AWS-0178 exp:2027-02-01
+AWS-0089 exp:2027-02-01

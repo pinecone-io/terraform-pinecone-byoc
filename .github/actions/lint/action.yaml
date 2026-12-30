@@ -1,0 +1,33 @@
+name: lint
+description: |
+  Every linter and static check, with no AWS or Pinecone calls: the secret scan, terraform fmt, tflint,
+  terraform-docs drift, trivy, doc links, the vendored IAM policies, shellcheck and actionlint.
+
+inputs:
+  github-token:
+    description: Raises GitHub's rate limit for tflint's plugin download.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_version: 1.16.5
+        terraform_wrapper: false
+
+    - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+      with:
+        tflint_version: v0.63.1
+
+    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version: 1.27.2
+        cache: false
+
+    - name: Lint
+      shell: bash
+      working-directory: ${{ github.action_path }}/../../..
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: ci/check.sh secrets fmt tflint docs trivy links policies scripts
